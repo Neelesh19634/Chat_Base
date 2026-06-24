@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Chatbase
+
+Chatbase is a Next.js application for connecting a Notion workspace, fetching accessible Notion content, and preparing that content as a data source for a chatbot workflow. The UI is centered on a simple “Data Sources” dashboard with a Notion connection panel, source summary, and supporting legal pages.
+
+## Overview
+
+The project uses the Next.js App Router with TypeScript and Tailwind CSS. It includes client-side OAuth initiation for Notion, server routes that exchange the authorization code for a token and query Notion data, and a lightweight dashboard for reviewing connected content.
+
+## Features
+
+- Notion OAuth connection flow from the dashboard.
+- Server-side token exchange via `/api/generateToken`.
+- Server-side Notion search via `/api/getData`.
+- Data-source dashboard with a source counter and chatbot creation action.
+- Shared navigation and standalone Privacy Policy and Terms pages.
+
+## Tech Stack
+
+- Next.js 14 App Router
+- React 18
+- TypeScript
+- Tailwind CSS
+- Notion API
+
+## Project Structure
+
+```text
+app/
+	api/
+		generateToken/route.ts   # Exchanges Notion authorization code for an access token
+		getData/route.ts         # Searches accessible pages and databases in Notion
+	components/
+		ConnectNotion.tsx        # Client component that starts and handles the Notion flow
+		Navbar.tsx                # Top navigation used across the app
+	privacy/page.tsx            # Privacy Policy page
+	terms/page.tsx              # Terms of Service page
+	globals.css                 # Global Tailwind and base styling
+	layout.tsx                  # Root layout and metadata
+	page.tsx                    # Main data-sources dashboard
+public/assets/                # Static assets, including the logo
+```
+
+## Requirements
+
+- Node.js 18 or later
+- pnpm, npm, yarn, or bun
+- A Notion integration with OAuth credentials
+
+## Environment Variables
+
+Create a local environment file such as `.env.local` and provide the following values:
+
+```bash
+NEXT_PUBLIC_NOTION_AUTH_URL=
+NOTION_OAUTH_CLIENT_ID=
+NOTION_OAUTH_CLIENT_SECRET=
+NOTION_REDIRECT_URI=
+```
+
+Notes:
+
+- `NEXT_PUBLIC_NOTION_AUTH_URL` is used by the client to open the Notion authorization flow.
+- `NOTION_OAUTH_CLIENT_ID` and `NOTION_OAUTH_CLIENT_SECRET` are used by the token exchange route.
+- `NOTION_REDIRECT_URI` must match the redirect URI configured in Notion.
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the development server:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Learn More
+## Available Scripts
 
-To learn more about Next.js, take a look at the following resources:
+- `pnpm dev` starts the development server.
+- `pnpm build` builds the app for production.
+- `pnpm start` starts the production server.
+- `pnpm lint` runs the Next.js lint command.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Routes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+- `POST /api/generateToken` expects a JSON body with `code` and returns the Notion OAuth token response.
+- `POST /api/getData` expects a JSON body with `access_token` and returns the result of a Notion search request.
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- The app stores Notion response data in `localStorage` to preserve the connected workspace state between refreshes.
+- The dashboard currently focuses on Notion as the connected source.
+- This README is intentionally aligned with the current codebase rather than a generic create-next-app template.
